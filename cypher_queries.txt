@@ -1,0 +1,30 @@
+
+--- Neo4j Cypher Queries for Hybrid Movie Recommender ---
+
+// Constraints
+CREATE CONSTRAINT user_id_unique IF NOT EXISTS
+FOR (u:User) REQUIRE u.userId IS UNIQUE;
+
+CREATE CONSTRAINT movie_id_unique IF NOT EXISTS
+FOR (m:Movie) REQUIRE m.movieId IS UNIQUE;
+
+// Graph Schema
+(:User)-[:RATED]->(:Movie)
+(:Movie)-[:SIMILAR_TO]->(:Movie)
+
+// Hybrid Recommendation Query
+:param movieTitle => "Toy Story (1995)";
+
+MATCH (m:Movie {title: $movieTitle})-[s:SIMILAR_TO]->(rec:Movie)
+RETURN rec.title AS RecommendedMovie,
+       s.contentScore AS ContentSimilarity,
+       s.cfScore AS CollaborativeSimilarity,
+       s.hybridScore AS HybridScore
+ORDER BY HybridScore DESC
+LIMIT 10;
+
+// Visualization Queries
+CALL db.schema.visualization();
+
+MATCH (m:Movie {title: "Toy Story (1995)"})-[r:SIMILAR_TO]->(rec)
+RETURN m, r, rec;
